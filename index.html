@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benjamin Graham Investment Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-style: italic;
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+
+        .formula-card {
+            background: rgba(255, 255, 255, 0.95);
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .formula-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .formula-title {
+            color: #e74c3c;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .formula-display {
+            background: #34495e;
+            color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            text-align: center;
+            border-left: 5px solid #3498db;
+        }
+
+        .description {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #27ae60;
+        }
+
+        .when-to-use {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #ffc107;
+        }
+
+        .calculator {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #dee2e6;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ced4da;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .calculate-btn:hover {
+            background: linear-gradient(45deg, #2980b9, #21618c);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .result {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-explanation {
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .warning {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #dc3545;
+        }
+
+        .tip {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid #17a2b8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .formula-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Benjamin Graham Investment Calculator</h1>
+            <p>"The Intelligent Investor" - Timeless Value Investing Formulas</p>
+        </div>
+
+        <!-- Graham Number Calculator -->
+        <div class="formula-card">
+            <h2 class="formula-title">1. The Graham Number</h2>
+            
+            <div class="formula-display">
+                Graham Number = √(22.5 × EPS × Book Value per Share)
+            </div>
+
+            <div class="description">
+                <h3>Description:</h3>
+                <p>The Graham Number represents the maximum price an investor should pay for a stock based on its earnings and book value. It combines both profitability (EPS) and asset backing (book value) into a single valuation metric.</p>
+            </div>
+
+            <div class="when-to-use">
+                <h3>When to Use & Why:</h3>
+                <p><strong>Use this when:</strong> You want a quick screening tool to identify potentially undervalued stocks. If a stock trades below its Graham Number, it may be worth further investigation.</p>
+                <p><strong>Why it works:</strong> Graham believed that a stock should trade at no more than 15 times earnings AND 1.5 times book value. This formula combines both criteria (15 × 1.5 = 22.5).</p>
+            </div>
+
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="eps1">Earnings Per Share (EPS) - ₹</label>
+                    <input type="number" id="eps1" step="0.01" placeholder="e.g., 290.00">
+                </div>
+                <div class="input-group">
+                    <label for="bookValue1">Book Value Per Share - ₹</label>
+                    <input type="number" id="bookValue1" step="0.01" placeholder="e.g., 2100.00">
+                </div>
+                <button class="calculate-btn" onclick="calculateGrahamNumber()">Calculate Graham Number</button>
+                
+                <div id="grahamResult" class="result">
+                    <div class="result-value" id="grahamValue"></div>
+                    <div class="result-explanation" id="grahamExplanation"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Earnings Multiplier Formula -->
+        <div class="formula-card">
+            <h2 class="formula-title">2. Earnings Multiplier (P/E Limit)</h2>
+            
+            <div class="formula-display">
+                Maximum P/E = 8.5 + (2 × Expected Annual Growth Rate %)
+            </div>
+
+            <div class="description">
+                <h3>Description:</h3>
+                <p>This formula determines the maximum price-to-earnings ratio you should pay for a stock based on its expected growth rate. It prevents overpaying for growth stocks.</p>
+            </div>
+
+            <div class="when-to-use">
+                <h3>When to Use & Why:</h3>
+                <p><strong>Use this when:</strong> Evaluating growth stocks or any company with predictable earnings growth. Compare the calculated maximum P/E with the current P/E ratio.</p>
+                <p><strong>Why it works:</strong> Higher growth rates justify higher P/E ratios, but Graham provided a mathematical limit to prevent speculation and overpayment.</p>
+            </div>
+
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="growthRate">Expected Annual Growth Rate (%)</label>
+                    <input type="number" id="growthRate" step="0.1" placeholder="e.g., 12.5">
+                </div>
+                <div class="input-group">
+                    <label for="currentPE">Current P/E Ratio (for comparison)</label>
+                    <input type="number" id="currentPE" step="0.1" placeholder="e.g., 18.2">
+                </div>
+                <button class="calculate-btn" onclick="calculatePELimit()">Calculate Maximum P/E</button>
+                
+                <div id="peResult" class="result">
+                    <div class="result-value" id="peValue"></div>
+                    <div class="result-explanation" id="peExplanation"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Net Current Asset Value -->
+        <div class="formula-card">
+            <h2 class="formula-title">3. Net Current Asset Value (NCAV)</h2>
+            
+            <div class="formula-display">
+                NCAV = Current Assets - Total Liabilities<br>
+                NCAV per Share = NCAV ÷ Outstanding Shares
+            </div>
+
+            <div class="description">
+                <h3>Description:</h3>
+                <p>NCAV represents the liquidation value of a company - what shareholders would receive if the company were liquidated today. Graham looked for stocks trading below 2/3 of their NCAV.</p>
+            </div>
+
+            <div class="when-to-use">
+                <h3>When to Use & Why:</h3>
+                <p><strong>Use this when:</strong> Looking for deeply undervalued stocks, especially during market downturns. This is Graham's "cigar butt" approach - buying companies so cheap they're almost being given away.</p>
+                <p><strong>Why it works:</strong> You're buying below liquidation value, providing enormous downside protection. Even if the business fails, you could theoretically recover your investment.</p>
+            </div>
+
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="currentAssets">Current Assets - ₹</label>
+                    <input type="number" id="currentAssets" placeholder="e.g., 4200000000">
+                </div>
+                <div class="input-group">
+                    <label for="totalLiabilities">Total Liabilities - ₹</label>
+                    <input type="number" id="totalLiabilities" placeholder="e.g., 2500000000">
+                </div>
+                <div class="input-group">
+                    <label for="outstandingShares">Outstanding Shares</label>
+                    <input type="number" id="outstandingShares" placeholder="e.g., 50000000">
+                </div>
+                <div class="input-group">
+                    <label for="currentPrice">Current Stock Price - ₹ (for comparison)</label>
+                    <input type="number" id="currentPrice" step="0.01" placeholder="e.g., 710.50">
+                </div>
+                <button class="calculate-btn" onclick="calculateNCAV()">Calculate NCAV</button>
+                
+                <div id="ncavResult" class="result">
+                    <div class="result-value" id="ncavValue"></div>
+                    <div class="result-explanation" id="ncavExplanation"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset Allocation Formula -->
+        <div class="formula-card">
+            <h2 class="formula-title">4. Graham's Asset Allocation Rule</h2>
+            
+            <div class="formula-display">
+                Stock Allocation % = 100 - Your Age<br>
+                (Minimum 25% stocks, Maximum 75% stocks)
+            </div>
+
+            <div class="description">
+                <h3>Description:</h3>
+                <p>Graham's conservative approach to balancing stocks and bonds based on age. Younger investors can handle more stock market volatility, while older investors need more stability.</p>
+            </div>
+
+            <div class="when-to-use">
+                <h3>When to Use & Why:</h3>
+                <p><strong>Use this when:</strong> Setting up your initial investment portfolio or rebalancing periodically. It provides a simple, time-tested framework for asset allocation.</p>
+                <p><strong>Why it works:</strong> Balances growth potential with risk management. As you age and have less time to recover from market downturns, you gradually shift to more conservative investments.</p>
+            </div>
+
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="age">Your Age</label>
+                    <input type="number" id="age" placeholder="e.g., 35">
+                </div>
+                <div class="input-group">
+                    <label for="totalPortfolio">Total Portfolio Value - ₹</label>
+                    <input type="number" id="totalPortfolio" placeholder="e.g., 8500000">
+                </div>
+                <button class="calculate-btn" onclick="calculateAllocation()">Calculate Asset Allocation</button>
+                
+                <div id="allocationResult" class="result">
+                    <div class="result-value" id="allocationValue"></div>
+                    <div class="result-explanation" id="allocationExplanation"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Defensive Investor Criteria -->
+        <div class="formula-card">
+            <h2 class="formula-title">5. Defensive Investor Stock Criteria</h2>
+            
+            <div class="formula-display">
+                1. P/E Ratio ≤ 15<br>
+                2. Price-to-Book Ratio ≤ 1.5<br>
+                3. P/E × P/B ≤ 22.5<br>
+                4. Current Ratio ≥ 2.0<br>
+                5. Debt-to-Equity ≤ 0.5
+            </div>
+
+            <div class="description">
+                <h3>Description:</h3>
+                <p>Graham's complete screening criteria for defensive (conservative) investors. A stock should meet ALL these criteria to qualify as a defensive investment.</p>
+            </div>
+
+            <div class="when-to-use">
+                <h3>When to Use & Why:</h3>
+                <p><strong>Use this when:</strong> You prefer conservative, low-risk investments with steady returns. Perfect for investors who don't want to actively analyze individual companies.</p>
+                <p><strong>Why it works:</strong> These criteria filter for financially stable companies trading at reasonable prices, reducing both business risk and market risk.</p>
+            </div>
+
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="peRatio">P/E Ratio</label>
+                    <input type="number" id="peRatio" step="0.1" placeholder="e.g., 12.5">
+                </div>
+                <div class="input-group">
+                    <label for="pbRatio">Price-to-Book Ratio</label>
+                    <input type="number" id="pbRatio" step="0.01" placeholder="e.g., 1.2">
+                </div>
+                <div class="input-group">
+                    <label for="currentRatio">Current Ratio</label>
+                    <input type="number" id="currentRatio" step="0.01" placeholder="e.g., 2.5">
+                </div>
+                <div class="input-group">
+                    <label for="debtEquity">Debt-to-Equity Ratio</label>
+                    <input type="number" id="debtEquity" step="0.01" placeholder="e.g., 0.3">
+                </div>
+                <button class="calculate-btn" onclick="checkDefensiveCriteria()">Check Defensive Criteria</button>
+                
+                <div id="defensiveResult" class="result">
+                    <div class="result-value" id="defensiveValue"></div>
+                    <div class="result-explanation" id="defensiveExplanation"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Working Capital per Share -->
+        <div class="formula-card">
+            <h2 class="formula-title">6. Working Capital per Share</h2>
+            
+            <div class="formula-display">
+                Working Capital per Share = (Current Assets - Current Liabilities) ÷ Outstanding Shares
+            </div>
+
+            <div class="description">
+                <h3>Description:</h3>
+                <p>This measures how much working capital (short-term financial health) each share represents. It indicates the company's ability to meet short-term obligations and fund operations.</p>
+            </div>
+
+            <div class="when-to-use">
+                <h3>When to Use & Why:</h3>
+                <p><strong>Use this when:</strong> Analyzing the financial strength and liquidity of a company. Compare this to the stock price to see if you're getting good value for the company's liquid assets.</p>
+                <p><strong>Why it works:</strong> Companies with high working capital per share relative to stock price are less likely to face financial distress and may be undervalued.</p>
+            </div>
+
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="currentAssets2">Current Assets - ₹</label>
+                    <input type="number" id="currentAssets2" placeholder="e.g., 6700000000">
+                </div>
+                <div class="input-group">
+                    <label for="currentLiabilities">Current Liabilities - ₹</label>
+                    <input type="number" id="currentLiabilities" placeholder="e.g., 3400000000">
+                </div>
+                <div class="input-group">
+                    <label for="outstandingShares2">Outstanding Shares</label>
+                    <input type="number" id="outstandingShares2" placeholder="e.g., 100000000">
+                </div>
+                <div class="input-group">
+                    <label for="stockPrice">Current Stock Price - ₹ (for comparison)</label>
+                    <input type="number" id="stockPrice" step="0.01" placeholder="e.g., 2125.50">
+                </div>
+                <button class="calculate-btn" onclick="calculateWorkingCapital()">Calculate Working Capital per Share</button>
+                
+                <div id="workingCapitalResult" class="result">
+                    <div class="result-value" id="workingCapitalValue"></div>
+                    <div class="result-explanation" id="workingCapitalExplanation"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateGrahamNumber() {
+            const eps = parseFloat(document.getElementById('eps1').value);
+            const bookValue = parseFloat(document.getElementById('bookValue1').value);
+            
+            if (isNaN(eps) || isNaN(bookValue) || eps <= 0 || bookValue <= 0) {
+                alert('Please enter valid positive numbers for both EPS and Book Value.');
+                return;
+            }
+            
+            const grahamNumber = Math.sqrt(22.5 * eps * bookValue);
+            
+            document.getElementById('grahamValue').textContent = `Graham Number: ₹${grahamNumber.toFixed(2)}`;
+            
+            let explanation = `<strong>What this means:</strong><br>`;
+            explanation += `According to Benjamin Graham's formula, you should not pay more than ₹${grahamNumber.toFixed(2)} per share for this stock.<br><br>`;
+            explanation += `<strong>How to use this result:</strong><br>`;
+            explanation += `• If the current stock price is BELOW ₹${grahamNumber.toFixed(2)}, the stock may be undervalued<br>`;
+            explanation += `• If the current stock price is ABOVE ₹${grahamNumber.toFixed(2)}, the stock may be overvalued<br>`;
+            explanation += `• This is a screening tool - stocks below the Graham Number deserve further analysis<br><br>`;
+            explanation += `<strong>Remember:</strong> This formula works best for profitable companies with positive book values. Always combine with other analysis!`;
+            
+            document.getElementById('grahamExplanation').innerHTML = explanation;
+            document.getElementById('grahamResult').style.display = 'block';
+        }
+
+        function calculatePELimit() {
+            const growthRate = parseFloat(document.getElementById('growthRate').value);
+            const currentPE = parseFloat(document.getElementById('currentPE').value);
+            
+            if (isNaN(growthRate) || growthRate < 0) {
+                alert('Please enter a valid growth rate.');
+                return;
+            }
+            
+            const maxPE = 8.5 + (2 * growthRate);
+            
+            document.getElementById('peValue').textContent = `Maximum P/E: ${maxPE.toFixed(1)}`;
+            
+            let explanation = `<strong>What this means:</strong><br>`;
+            explanation += `For a company growing at ${growthRate}% annually, you should not pay more than ${maxPE.toFixed(1)} times earnings.<br><br>`;
+            
+            if (!isNaN(currentPE)) {
+                if (currentPE <= maxPE) {
+                    explanation += `<strong>✅ Good News:</strong> The current P/E of ${currentPE} is BELOW the maximum of ${maxPE.toFixed(1)}. This suggests the stock may be reasonably priced or undervalued.<br><br>`;
+                } else {
+                    explanation += `<strong>⚠️ Caution:</strong> The current P/E of ${currentPE} is ABOVE the maximum of ${maxPE.toFixed(1)}. This suggests the stock may be overvalued.<br><br>`;
+                }
+            }
+            
+            explanation += `<strong>When to reconsider:</strong><br>`;
+            explanation += `• If growth rates slow down, the justified P/E decreases<br>`;
+            explanation += `• If growth rates increase sustainably, higher P/E ratios become justified<br>`;
+            explanation += `• Always verify that the growth rate is realistic and sustainable!`;
+            
+            document.getElementById('peExplanation').innerHTML = explanation;
+            document.getElementById('peResult').style.display = 'block';
+        }
+
+        function calculateNCAV() {
+            const currentAssets = parseFloat(document.getElementById('currentAssets').value);
+            const totalLiabilities = parseFloat(document.getElementById('totalLiabilities').value);
+            const shares = parseFloat(document.getElementById('outstandingShares').value);
+            const currentPrice = parseFloat(document.getElementById('currentPrice').value);
+            
+            if (isNaN(currentAssets) || isNaN(totalLiabilities) || isNaN(shares) || 
+                currentAssets <= 0 || shares <= 0) {
+                alert('Please enter valid positive numbers for current assets and outstanding shares.');
+                return;
+            }
+            
+            const ncav = currentAssets - totalLiabilities;
+            const ncavPerShare = ncav / shares;
+            const grahamTarget = ncavPerShare * (2/3); // Graham's 2/3 rule
+            
+            document.getElementById('ncavValue').textContent = `NCAV per Share: ₹${ncavPerShare.toFixed(2)}`;
+            
+            let explanation = `<strong>What this means:</strong><br>`;
+            explanation += `Each share represents ₹${ncavPerShare.toFixed(2)} in liquidation value.<br>`;
+            explanation += `Graham's target price: ₹${grahamTarget.toFixed(2)} (2/3 of NCAV)<br><br>`;
+            
+            if (!isNaN(currentPrice)) {
+                if (currentPrice <= grahamTarget) {
+                    explanation += `<strong>✅ Excellent Value:</strong> At ₹${currentPrice}, you're buying below Graham's 2/3 target of ₹${grahamTarget.toFixed(2)}. This provides exceptional downside protection!<br><br>`;
+                } else if (currentPrice <= ncavPerShare) {
+                    explanation += `<strong>👍 Good Value:</strong> At ₹${currentPrice}, you're still buying below full liquidation value, though above Graham's conservative target.<br><br>`;
+                } else {
+                    explanation += `<strong>⚠️ Above Liquidation Value:</strong> At ₹${currentPrice}, you're paying more than the company's liquidation value of ₹${ncavPerShare.toFixed(2)}.<br><br>`;
+                }
+            }
+            
+            explanation += `<strong>When this strategy works best:</strong><br>`;
+            explanation += `• During market crashes or deep recessions<br>`;
+            explanation += `• With small, unloved companies<br>`;
+            explanation += `• When you can buy a basket of such stocks for diversification<br>`;
+            explanation += `• Remember: These companies may be cheap for good reasons!`;
+            
+            document.getElementById('ncavExplanation').innerHTML = explanation;
+            document.getElementById('ncavResult').style.display = 'block';
+        }
+
+        function calculateAllocation() {
+            const age = parseInt(document.getElementById('age').value);
+            const totalPortfolio = parseFloat(document.getElementById('totalPortfolio').value);
+            
+            if (isNaN(age) || age < 18 || age > 100) {
+                alert('Please enter a valid age between 18 and 100.');
+                return;
+            }
+            
+            let stockPercent = 100 - age;
+            
+            // Graham's limits
+            if (stockPercent > 75) stockPercent = 75;
+            if (stockPercent < 25) stockPercent = 25;
+            
+            const bondPercent = 100 - stockPercent;
+            
+            document.getElementById('allocationValue').textContent = `${stockPercent}% Stocks | ${bondPercent}% Bonds`;
+            
+            let explanation = `<strong>Your Graham-Based Allocation:</strong><br>`;
+            explanation += `Stocks: ${stockPercent}% `;
+            
+            if (!isNaN(totalPortfolio)) {
+                const stockAmount = (totalPortfolio * stockPercent / 100);
+                const bondAmount = (totalPortfolio * bondPercent / 100);
+                explanation += `(₹${stockAmount.toLocaleString()})<br>`;
+                explanation += `Bonds: ${bondPercent}% (₹${bondAmount.toLocaleString()})<br><br>`;
+            } else {
+                explanation += `<br>Bonds: ${bondPercent}%<br><br>`;
+            }
+            
+            explanation += `<strong>Why this allocation makes sense:</strong><br>`;
+            if (age < 40) {
+                explanation += `• At ${age}, you have decades to recover from market downturns<br>`;
+                explanation += `• Higher stock allocation capitalizes on long-term growth<br>`;
+            } else if (age < 60) {
+                explanation += `• At ${age}, you balance growth needs with risk management<br>`;
+                explanation += `• Moderate allocation provides stability while still growing wealth<br>`;
+            } else {
+                explanation += `• At ${age}, capital preservation becomes increasingly important<br>`;
+                explanation += `• Higher bond allocation provides income and stability<br>`;
+            }
+            
+            explanation += `<br><strong>Graham's wisdom:</strong> Rebalance when your allocation drifts more than 5-10% from these targets. The key is maintaining discipline through market cycles!`;
+            
+            document.getElementById('allocationExplanation').innerHTML = explanation;
+            document.getElementById('allocationResult').style.display = 'block';
+        }
+
+        function checkDefensiveCriteria() {
+            const pe = parseFloat(document.getElementById('peRatio').value);
+            const pb = parseFloat(document.getElementById('pbRatio').value);
+            const currentRatio = parseFloat(document.getElementById('currentRatio').value);
+            const debtEquity = parseFloat(document.getElementById('debtEquity').value);
+            
+            if (isNaN(pe) || isNaN(pb) || isNaN(currentRatio) || isNaN(debtEquity)) {
+                alert('Please fill in all fields with valid numbers.');
+                return;
+            }
+            
+            const tests = [
+                { name: 'P/E Ratio ≤ 15', value: pe, limit: 15, passed: pe <= 15 },
+                { name: 'P/B Ratio ≤ 1.5', value: pb, limit: 1.5, passed: pb <= 1.5 },
+                { name: 'P/E × P/B ≤ 22.5', value: pe * pb, limit: 22.5, passed: (pe * pb) <= 22.5 },
+                { name: 'Current Ratio ≥ 2.0', value: currentRatio, limit: 2.0, passed: currentRatio >= 2.0 },
+                { name: 'Debt/Equity ≤ 0.5', value: debtEquity, limit: 0.5, passed: debtEquity <= 0.5 }
+            ];
+            
+            const passedTests = tests.filter(test => test.passed).length;
+            
+            if (passedTests === 5) {
+                document.getElementById('defensiveValue').textContent = '✅ PASSES All Defensive Criteria';
+                document.getElementById('defensiveResult').style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+            } else {
+                document.getElementById('defensiveValue').textContent = `⚠️ Passes ${passedTests} of 5 Criteria`;
+                document.getElementById('defensiveResult').style.background = 'linear-gradient(135deg, #e67e22, #f39c12)';
+            }
+            
+            let explanation = `<strong>Detailed Results:</strong><br>`;
+            tests.forEach(test => {
+                const icon = test.passed ? '✅' : '❌';
+                explanation += `${icon} ${test.name}: ${test.value.toFixed(2)} `;
+                explanation += test.passed ? '(PASS)' : '(FAIL)';
+                explanation += '<br>';
+            });
+            
+            explanation += '<br><strong>What this means:</strong><br>';
+            if (passedTests === 5) {
+                explanation += 'This stock meets ALL of Graham\'s defensive investor criteria. It represents a conservative, low-risk investment suitable for defensive investors who prioritize safety over maximum returns.<br><br>';
+                explanation += '<strong>Next steps:</strong> Consider adding this to your defensive portfolio, but remember to diversify across multiple qualifying stocks.';
+            } else {
+                explanation += `This stock fails ${5 - passedTests} criteria and does NOT qualify as a defensive investment according to Graham's standards.<br><br>`;
+                explanation += '<strong>Options:</strong><br>';
+                explanation += '• Look for stocks that pass all criteria<br>';
+                explanation += '• If you like this company, consider it for enterprising (active) investor strategies<br>';
+                explanation += '• Wait for better valuation metrics before investing';
+            }
+            
+            document.getElementById('defensiveExplanation').innerHTML = explanation;
+            document.getElementById('defensiveResult').style.display = 'block';
+        }
+
+        function calculateWorkingCapital() {
+            const currentAssets = parseFloat(document.getElementById('currentAssets2').value);
+            const currentLiabilities = parseFloat(document.getElementById('currentLiabilities').value);
+            const shares = parseFloat(document.getElementById('outstandingShares2').value);
+            const stockPrice = parseFloat(document.getElementById('stockPrice').value);
+            
+            if (isNaN(currentAssets) || isNaN(currentLiabilities) || isNaN(shares) || shares <= 0) {
+                alert('Please enter valid numbers for all fields.');
+                return;
+            }
+            
+            const workingCapital = currentAssets - currentLiabilities;
+            const workingCapitalPerShare = workingCapital / shares;
+            
+            document.getElementById('workingCapitalValue').textContent = `Working Capital per Share: ₹${workingCapitalPerShare.toFixed(2)}`;
+            
+            let explanation = `<strong>What this means:</strong><br>`;
+            explanation += `Each share represents ₹${workingCapitalPerShare.toFixed(2)} in working capital (liquid assets minus short-term debts).<br><br>`;
+            
+            if (!isNaN(stockPrice)) {
+                const ratio = workingCapitalPerShare / stockPrice;
+                explanation += `<strong>Price vs Working Capital Analysis:</strong><br>`;
+                explanation += `Stock Price: ₹${stockPrice} | Working Capital per Share: ₹${workingCapitalPerShare.toFixed(2)}<br>`;
+                explanation += `Ratio: ${(ratio * 100).toFixed(1)}% of stock price is backed by working capital<br><br>`;
+                
+                if (ratio >= 0.5) {
+                    explanation += `<strong>✅ Excellent:</strong> Over 50% of the stock price is backed by working capital. This indicates strong financial health and potential undervaluation.<br>`;
+                } else if (ratio >= 0.25) {
+                    explanation += `<strong>👍 Good:</strong> 25-50% of the stock price is backed by working capital. Reasonable financial position.<br>`;
+                } else if (ratio > 0) {
+                    explanation += `<strong>⚠️ Moderate:</strong> Less than 25% backed by working capital. Monitor financial health closely.<br>`;
+                } else {
+                    explanation += `<strong>🚨 Concern:</strong> Negative working capital per share indicates potential liquidity issues.<br>`;
+                }
+            }
+            
+            explanation += `<br><strong>How to interpret this:</strong><br>`;
+            explanation += `• Higher working capital per share = better short-term financial strength<br>`;
+            explanation += `• Compare to competitors in the same industry<br>`;
+            explanation += `• Look for trends: is working capital growing or shrinking over time?<br>`;
+            explanation += `• Strong working capital provides a margin of safety during tough times`;
+            
+            document.getElementById('workingCapitalExplanation').innerHTML = explanation;
+            document.getElementById('workingCapitalResult').style.display = 'block';
+        }
+
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('.calculate-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                setTimeout(() => {
+                    const resultDiv = this.parentElement.querySelector('.result');
+                    if (resultDiv.style.display === 'block') {
+                        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
